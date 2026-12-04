@@ -5,6 +5,10 @@ if [[ "${1:-}" != '--restore' || ! -f .env || ! -f compose.yaml ]]; then
   echo 'Использование из корня стенда: bash /ПУТЬ/reset_01.sh --restore' >&2
   exit 2
 fi
+if [[ "$(git branch --show-current)" != 'sprint-01/incident-01' ]]; then
+  echo 'Ошибка: откат разрешён только в ветке sprint-01/incident-01 отдельного Codespace.' >&2
+  exit 2
+fi
 set -a; source .env; set +a
 if [[ ! "${UNIT_CODE:-}" =~ ^(TS|LT|SP)-[0-9]{2}$ ]]; then
   echo 'Ошибка UNIT_CODE' >&2; exit 2

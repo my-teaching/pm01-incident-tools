@@ -59,7 +59,11 @@ stat -c '%a' "$file" > "$state"
 chmod 000 "$file"
 
 # Изменения прав внутри контейнеров иногда ведут себя по-разному; проверяем симптом.
-result="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$url")"
+# При транспортной ошибке curl тоже возвращаем исходные права.
+# Иначе set -e завершит сценарий до отката.
+if ! result="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$url")"; then
+  result="${result:-000} (ошибка соединения)"
+fi
 if [[ "$result" != 403 ]]; then
   chmod "$(cat "$state")" "$file"
   rm -f "$state"
